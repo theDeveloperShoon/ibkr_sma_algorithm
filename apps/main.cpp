@@ -126,14 +126,6 @@ int main()
 		shortMAValues[i - longWindow + 1] = shortMA;
 	}
 
-	//for (auto const [index, price] : std::views::enumerate(data.Open)) {
-	//	if (index >= longWindow - 1)
-	//	{
-	//		shortMA = (price + data.Close[index - 1]) / 2.0;
-	//		shortMAValues[index - longWindow + 1] = shortMA;
-	//	}
-	//}
-
 	std::println("Long MA Size: {}, Short MA Size: {}", longMAValues.size(), shortMAValues.size());
 
 	const std::size_t sizeDifference = data.Open.size() - longMAValues.size();
