@@ -15,7 +15,7 @@ set (CMAKE_CXX_STANDARD_REQUIRED ON)
 
 include (FetchContent)
 
-option(BUILD_TWS_API "Build TWS API integration wrapper and generate protobuf sources" ON)
+option(BUILD_TWS_API "Build TWS API integration wrapper and generate protobuf sources" OFF)
 
 # Find vcpkg packages
 if(BUILD_TWS_API)
