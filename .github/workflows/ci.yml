@@ -58,7 +58,7 @@ jobs:
             !${{ env._VCPKG_ }}/downloads
             !${{ env._VCPKG_ }}/installed
           key: |
-            ${{ hashFiles('.git/modules/vcpkg/HEAD') }}}
+            ${{ hashFiles('.git/modules/vcpkg/HEAD') }}
 
       - name: Setup MSVC Command Prompt (Windows only)
         uses: ilammy/msvc-dev-cmd@v1
