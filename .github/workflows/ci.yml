@@ -7,91 +7,159 @@ on:
     branches: [ main ]
 
 jobs:
-  build-windows:
-    runs-on: windows-latest
+  job:
+    name: ${{ matrix.os }}-${{ github.workflow }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    env:
+      CMAKE_BUILD_TYPE: Release
+      BUILD_TWS_API: OFF
+      PRESET: ${{ runner.os == 'Windows' && 'windows-release' || 'linux-release'}}
+      # Indicates the path to the vcpkg as a Git submodule of the project repository.
+      _VCPKG_: ${{ github.workspace }}/vcpkg
+      # Tells vcpkg where binary packages are stored.
+      VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/vcpkg/bincache
+      VCPKG_BINARY_SOURCES: "clear;x-gha,readwrite"
+
     steps:
+      - name: Setup Environmental Variables
+        with:
+          script: |
+            core.exportVariable('ACTIONS_CACHE_URL', process.env.ACTIONS_CACHE_URL || '')
+            core.exportVariable('ACTIONS_RUNTIME_TOKEN', process.env.ACTIONS_RUNTIME_TOKEN || '')
+
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          submodules: true
 
-      - name: Setup MSVC developer console
+      - name: "Create directory ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}"
+        run: mkdir -p $VCPKG_DEFAULT_BINARY_CACHE
+        shell: bash
+
+      # Setup the build machine with latest version of CMake and Ninja.  Both are cached if not already
+      - name: Setup CMake
+        uses: lukka/get-cmake@latest
+
+      - name: Restore vcpkg
+        uses: actions/cache@v4
+        with:
+          # First path is location of vcpkg. it contains executable and data files as long as the 
+          # binary cache are located by the VCPKG_DEFAULT_BINARY_CACHE environment variable.  
+          # The other paths prefixed with ! are excluded from the cache.
+          path: |
+            ${{ env._VCPKG_ }}
+            !${{ env._VCPKG_ }}/buildtrees
+            !${{ env._VCPKG_ }}/packages
+            !${{ env._VCPKG_ }}/downloads
+            !${{ env._VCPKG_ }}/installed
+          key: |
+            ${{ hashFiles('.git/modules/vcpkg/HEAD') }}}
+
+      - name: Setup MSVC Command Prompt (Windows only)
         uses: ilammy/msvc-dev-cmd@v1
 
-      - name: Install vcpkg
+      - name: Restore from cache the depencies and generate project files
         run: |
-          git clone --depth 1 https://github.com/microsoft/vcpkg vcpkg
-          .\vcpkg\bootstrap-vcpkg.bat
+            cmake --preset ${{ env.PRESET }}
+
+      - name: Build project
+        run: |
+            cmake --build --preset ${{ env.PRESET }}
+
+      - name: Run tests
+        run: |
+            ctest --preset ${{ env.PRESET }}
+
+
+#  build-windows:
+#    runs-on: windows-latest
+#    steps:
+#      - name: Checkout code
+#        uses: actions/checkout@v4
+
+#      - name: Setup MSVC developer console
+#        uses: ilammy/msvc-dev-cmd@v1
+
+#      - name: Install vcpkg
+#        run: |
+#          git clone --depth 1 https://github.com/microsoft/vcpkg vcpkg
+#          .\vcpkg\bootstrap-vcpkg.bat
 
       # Windows Powershell
-      - name: Configure (Ninja, MSVC)
-        shell: powershell
-        run: |
-          cmake -S . -B build -G "Ninja" `
-            -DCMAKE_BUILD_TYPE=Release `
-            -DBUILD_TWS_API=OFF `
-            -DVCPKG_TARGET_TRIPLET=x64-windows `
-            "-DCMAKE_TOOLCHAIN_FILE=${{github.workspace}}\vcpkg\scripts\buildsystems\vcpkg.cmake"
-
-      - name: Build (Ninja, MSVC)
-        shell: powershell
-        run: cmake --build build --config Release
-
-      - name: Run tests (Ninja, MSVC)
-        shell: powershell
-        run: ctest --test-dir build --output-on-failure --output-junit build/test-results/junit-windows.xml
-
-      - name: Upload test results (Ninja, MSVC)
-        uses: actions/upload-artifact@v4
-        with:
-          name: test-results-windows
-          path: build/test-results/
-
-      - name: Upload build artifacts (Ninja, MSVC)
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-artifacts-windows
-          path: build/bin/
-
-  build-ubuntu:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Install vcpkg
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y ninja-build cmake build-essential git python3
-          git clone --depth 1 https://github.com/microsoft/vcpkg vcpkg
-          ./vcpkg/bootstrap-vcpkg.sh
-
-      - name: Configure (Ninja, GCC)
-        run: |
-          cmake -S . -B build -G "Ninja" \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DBUILD_TWS_API=OFF \
-            "-DCMAKE_TOOLCHAIN_FILE=${{github.workspace}}/vcpkg/scripts/buildsystems/vcpkg.cmake"
-
-      - name: Build (Ninja, GCC)
-        run: cmake --build build --config Release
-
-      - name: Run tests (Ninja, GCC)
-        run: ctest --test-dir build --output-on-failure --output-junit build/test-results/test-results.xml
-
-      - name: Generate code coverage report (Ninja, GCC)
-        run: |
-          sudo apt-get install -y lcov
-          lcov --directory build --capture --output-file build/test-results/coverage.info || true
-          #lcov --remove build/test-results/coverage.info '/usr/*' --output-file build/test-results/coverage.info
-          genhtml build/test-results/coverage.info --output-directory build/test-results/coverage || true
-
-      - name: Upload test results (Ninja, GCC)
-        uses: actions/upload-artifact@v4
-        with:
-          name: test-results-ubuntu
-          path: build/test-results/
-
-      - name: Upload build artifacts (Ninja, GCC)
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-artifacts-ubuntu
-          path: build/bin/
+#      - name: Configure (Ninja, MSVC)
+#        shell: powershell
+#        run: |
+#          cmake -S . -B build -G "Ninja" `
+#            -DCMAKE_BUILD_TYPE=Release `
+#            -DBUILD_TWS_API=OFF `
+#            -DVCPKG_TARGET_TRIPLET=x64-windows `
+#            "-DCMAKE_TOOLCHAIN_FILE=${{github.workspace}}\vcpkg\scripts\buildsystems\vcpkg.cmake"
+ 
+#      - name: Build (Ninja, MSVC)
+#        shell: powershell
+#        run: cmake --build build --config Release
+#
+#      - name: Run tests (Ninja, MSVC)
+#        shell: powershell
+#        run: ctest --test-dir build --output-on-failure --output-junit build/test-results/junit-windows.xml
+#
+#      - name: Upload test results (Ninja, MSVC)
+#        uses: actions/upload-artifact@v4
+#        with:
+#          name: test-results-windows
+#          path: build/test-results/
+#
+#      - name: Upload build artifacts (Ninja, MSVC)
+#        uses: actions/upload-artifact@v4
+#        with:
+#          name: build-artifacts-windows
+#          path: build/bin/
+#
+#  build-ubuntu:
+##    runs-on: ubuntu-latest
+##    steps:
+##      - name: Checkout code
+##        uses: actions/checkout@v4
+#
+##      - name: Install vcpkg
+##        run: |
+##          sudo apt-get update
+##          sudo apt-get install -y ninja-build cmake build-essential git python3
+##          git clone --depth 1 https://github.com/microsoft/vcpkg vcpkg
+##          ./vcpkg/bootstrap-vcpkg.sh
+#
+#      - name: Configure (Ninja, GCC)
+#        run: |
+#          cmake -S . -B build -G "Ninja" \
+#            -DCMAKE_BUILD_TYPE=Release \
+#            -DBUILD_TWS_API=OFF \
+#            "-DCMAKE_TOOLCHAIN_FILE=${{github.workspace}}/vcpkg/scripts/buildsystems/vcpkg.cmake"
+#
+#      - name: Build (Ninja, GCC)
+#        run: cmake --build build --config Release
+#
+#      - name: Run tests (Ninja, GCC)
+#        run: ctest --test-dir build --output-on-failure --output-junit build/test-results/test-results.xml
+#
+#      - name: Generate code coverage report (Ninja, GCC)
+#        run: |
+#          sudo apt-get install -y lcov
+#          lcov --directory build --capture --output-file build/test-results/coverage.info || true
+#          #lcov --remove build/test-results/coverage.info '/usr/*' --output-file build/test-results/coverage.info
+#          genhtml build/test-results/coverage.info --output-directory build/test-results/coverage || true
+#
+#      - name: Upload test results (Ninja, GCC)
+#        uses: actions/upload-artifact@v4
+#        with:
+#          name: test-results-ubuntu
+#          path: build/test-results/
+#
+#      - name: Upload build artifacts (Ninja, GCC)
+#        uses: actions/upload-artifact@v4
+#        with:
+#          name: build-artifacts-ubuntu
+#          path: build/bin/
