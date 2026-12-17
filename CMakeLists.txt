@@ -27,6 +27,8 @@ find_package (cpr CONFIG REQUIRED)
 find_package (glaze CONFIG REQUIRED)
 find_package (magic_enum CONFIG REQUIRED)
 
+enable_testing()
+
 add_subdirectory(src)
 add_subdirectory(apps)
 add_subdirectory(tests)
