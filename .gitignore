@@ -5,6 +5,7 @@
 /build/
 /.cmake/
 
+/vcpkg/
 /vcpkg_installed/
 
 .vs/
