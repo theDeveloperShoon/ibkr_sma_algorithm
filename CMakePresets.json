@@ -94,6 +94,15 @@
       }
     },
     {
+      "name": "linux-coverage",
+      "displayName": "Linux Coverage",
+      "inherits": "linux-base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "ENABLE_COVERAGE": "ON"
+      }
+    },
+    {
       "name": "macos-debug",
       "displayName": "macOS Debug",
       "inherits": "macos-base",
