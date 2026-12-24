@@ -137,6 +137,10 @@
       "configurePreset": "linux-release"
     },
     {
+      "name": "linux-coverage",
+      "configurePreset": "linux-coverage"
+    },
+    {
       "name": "macos-debug",
       "configurePreset": "macos-debug"
     },
@@ -181,6 +185,12 @@
       "displayName": "Test Linux x64 Release",
       "inherits": "test-base",
       "configurePreset": "linux-release"
+    },
+    {
+      "name": "linux-coverage",
+      "displayName": "Test Linux x64 Coverage",
+      "inherits": "test-base",
+      "configurePreset": "linux-coverage"
     },
     {
       "name": "macos-debug",
