@@ -16,6 +16,16 @@ set (CMAKE_CXX_STANDARD_REQUIRED ON)
 include (FetchContent)
 
 option(BUILD_TWS_API "Build TWS API integration wrapper and generate protobuf sources" OFF)
+option(ENABLE_COVERAGE "Instrument the build for gcov/lcov reports" OFF)
+
+if(ENABLE_COVERAGE)
+	if(NOT CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+		message(FATAL_ERROR "Code coverage instrumentation is only supported with GCC and Clang.")
+	endif()
+	message(STATUS "Enabling code coverage instrumentation")
+	add_compile_options(--coverage -O0 -g)
+	add_link_options(--coverage)
+endif()
 
 # Find vcpkg packages
 if(BUILD_TWS_API)
