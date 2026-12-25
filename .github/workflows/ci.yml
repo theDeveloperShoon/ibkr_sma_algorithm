@@ -46,7 +46,9 @@ jobs:
 
       - name: Setup MSVC Command Prompt (Windows only)
         if: matrix.os == 'windows-latest'
-        uses: ilammy/msvc-dev-cmd@v1
+        uses: TheMrMilchmann/setup-msvc-dev@v4
+        with:
+          msvc-arch: x64
 
       - name: Install lcov (Linux only)
         if: matrix.os == 'ubuntu-latest'
