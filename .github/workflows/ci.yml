@@ -45,6 +45,7 @@ jobs:
           restore-keys: vcpkg-bincache-${{runner.os}}-${{ runner.arch}}-
 
       - name: Setup MSVC Command Prompt (Windows only)
+        if: matrix.os == 'windows-latest'
         uses: ilammy/msvc-dev-cmd@v1
 
       - name: Install lcov (Linux only)
