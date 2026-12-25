@@ -42,7 +42,7 @@ if(BUILD_TWS_API)
 
 	list(APPEND DEV_ALGO_SOURCES ibkr/IBKR_Algo_Client.cpp)
 
-	set(EXTRA_PUBLIC_LIBS tws_api protobuf::libprotobuf)
+	set(EXTRA_PUBLIC_LIBS tws_api protobuf::libprotobuf unofficial::intelrdfpmathlib::decimal128)
 else()
 	set(DEV_ALGO_SOURCES 
 		backtesting/BackTester.cpp
@@ -68,7 +68,6 @@ target_include_directories(DEV_ALGO_CORE PUBLIC
 
 target_link_libraries(DEV_ALGO_CORE PUBLIC
 	${EXTRA_PUBLIC_LIBS}
-	unofficial::intelrdfpmathlib::decimal128
 	Threads::Threads
 	cpr::cpr
 	glaze::glaze
