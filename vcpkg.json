@@ -1,14 +1,22 @@
 {
   "name": "ibkrmeanreversionstrategy",
   "version-string": "0.1.0",
+  "builtin-baseline": "8d993c10174d856627d548c538e57c278c9e3018",
   "dependencies": [
-    "intelrdfpmathlib",
-    "protobuf",
     "cpr",
     "glaze",
     "magic-enum",
     "gtest"
   ],
+  "features": {
+    "twsapi": {
+      "description": "Interactive Brokers TWS API",
+      "dependencies": [
+        "intelrdfpmathlib",
+        "protobuf"
+      ]
+    }
+  },
   "overrides": [
     {
       "name": "protobuf",
