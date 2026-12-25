@@ -104,5 +104,5 @@ jobs:
             --output-file $COV_DIR/coverage_filtered.info \
             --ignore-errors inconsistent
 
-          genhtlml $COV_DIR/coverage_filtered.info --output-directory $COV_DIR/html
+          genhtml $COV_DIR/coverage_filtered.info --output-directory $COV_DIR/html
           lcov --list $COV_DIR/coverage_filtered.info
