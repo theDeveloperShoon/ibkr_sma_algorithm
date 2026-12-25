@@ -90,7 +90,7 @@ jobs:
           COV_DIR="${BUILD_DIR}/coverage"
 
           # Capture actual test execution counts
-          lcov --capture --initial \
+          lcov --capture  \
             --directory $BUILD_DIR \
             --output-file $COV_DIR/test_results.info \
             --ignore-errors mismatch,inconsistent
