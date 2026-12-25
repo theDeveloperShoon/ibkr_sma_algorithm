@@ -105,7 +105,7 @@ jobs:
           # Capture actual test execution counts
           lcov --capture --initial \
             --directory $BUILD_DIR \
-            --output-file $COV_DIR/coverage_base.info \
+            --output-file $COV_DIR/test_results.info \
             --ignore-errors mismatch,inconsistent
 
           # Merge baseline (0% coverage) with actual test execution counts
