@@ -82,8 +82,8 @@ jobs:
             COV_DIR="${BUILD_DIR}/coverage"
             mkdir -p $COV_DIR
 
-            lcov --capture --initial --directory $BUILD_DIR --output-file $COV_DIR/coverage_base.info
-            --ignore-errors mismatch,inconsistent
+            lcov --capture --initial --directory $BUILD_DIR --output-file $COV_DIR/coverage_base.info \
+              --ignore-errors mismatch,inconsistent
 
       - name: Run tests
         run: |
