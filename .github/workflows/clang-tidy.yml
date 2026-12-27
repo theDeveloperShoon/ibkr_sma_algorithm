@@ -1,4 +1,4 @@
-name: Clang Tidy
+name: clang-tidy-check
 on:
   push:
     branches: [ main ]
@@ -15,7 +15,7 @@ jobs:
   job:
     name: run-clang-tidy
     runs-on: ubuntu-latest
-    stategy:
+    strategy:
       fail-fast: false
     steps:
       - name: Checkout code
