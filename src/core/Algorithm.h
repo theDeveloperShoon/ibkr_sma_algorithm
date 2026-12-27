@@ -2,11 +2,11 @@
 #ifndef ALGORITHM_H
 #define ALGORITHM_H
 
-#include "State.h"
 #include "MarketTick.hpp"
+#include "State.h"
 
 class Algorithm {
-public:
+ public:
 	virtual ~Algorithm() = default;
 
 	virtual STATE update(const MarketTick& tick) = 0;
@@ -14,4 +14,4 @@ public:
 	virtual void reset() = 0;
 };
 
-#endif // !ALGORITHM_H
+#endif  // !ALGORITHM_H

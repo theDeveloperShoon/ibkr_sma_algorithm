@@ -1,19 +1,16 @@
-#include "State.h"
-#include "OldSMA.hpp"
-
 #include <functional>
-#include <string>
-#include <print>
 #include <iostream>
+#include <print>
+#include <string>
 
-class BackTester_SMA{
-public:
+#include "OldSMA.hpp"
+#include "State.h"
+
+class BackTester_SMA {
+ public:
 	BackTester_SMA();
 	~BackTester_SMA();
-	void runTest(
-		OLDSMA& sma,
-		std::function<void(OLDSMA&)> callback
-	);
+	void runTest(OLDSMA& sma, std::function<void(OLDSMA&)> callback);
 	void retrieveDatabaseData();
 
 	template <typename T>
@@ -22,8 +19,11 @@ public:
 	template <typename T>
 	void readCSV(T& returnObject, const std::string& filename, bool reverse);
 
-	void calculateMovingAverages(const std::vector<double>& data, std::size_t window, std::vector<double>& returnVector);
-	[[nodiscard]] std::vector<double> calculateMovingAverages(const std::vector<double>& data, std::size_t window);
+	void calculateMovingAverages(const std::vector<double>& data,
+	                             std::size_t window,
+	                             std::vector<double>& returnVector);
+	[[nodiscard]] std::vector<double> calculateMovingAverages(
+	    const std::vector<double>& data, std::size_t window);
 };
 
 #include "glaze/glaze.hpp"
@@ -33,20 +33,17 @@ void BackTester_SMA::readCSV(T& returnObject, const std::string& filename) {
 	readCSV<T>(returnObject, filename, false);
 
 	// Read data from a CSV file for backtesting
-	//glz::read_csv<glz::colwise>(/*filename, columnCount*/);
-} 
+	// glz::read_csv<glz::colwise>(/*filename, columnCount*/);
+}
 
 template <typename T>
-void BackTester_SMA::readCSV(T& returnObject, const std::string& filename, bool reverse) {
+void BackTester_SMA::readCSV(T& returnObject, const std::string& filename,
+                             bool reverse) {
 	std::string buffer{};
 	auto ec = glz::read_file_csv<glz::colwise>(returnObject, filename, buffer);
 	if (ec) {
-		std::println(
-			std::cerr,
-			"Error reading CSV file: {}. Error code: {}",
-			filename,
-			glz::format_error(ec, buffer)
-		);
+		std::println(std::cerr, "Error reading CSV file: {}. Error code: {}",
+		             filename, glz::format_error(ec, buffer));
 	} else {
 		std::println("CSV file read successfully: {}", filename);
 	}

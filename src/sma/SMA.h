@@ -1,15 +1,14 @@
 #pragma once
 #ifndef SMA_H
 
-#include "MarketTick.hpp"
-#include "Algorithm.h"
-#include "State.h"
-
 #include <vector>
 
-class SMA : public Algorithm
-{
-public: 
+#include "Algorithm.h"
+#include "MarketTick.hpp"
+#include "State.h"
+
+class SMA : public Algorithm {
+ public:
 	SMA();
 	SMA(double theta);
 	SMA(double theta, std::size_t shortMAWindow, std::size_t longMAWindow);
@@ -25,19 +24,20 @@ public:
 	void setShortMAWindow(std::size_t window) { m_shortMAWindow = window; }
 	void setLongMAWindow(std::size_t window) { m_longMAWindow = window; }
 
-private:
+ private:
 	double calculateOldOneDayMA() const;
 	double calculateShortMA() const;
 	double calculateLongMA() const;
 
 	double m_theta;
 
-	std::size_t m_shortMAWindow = 1; // Default short-term moving average window size
-	std::size_t m_longMAWindow = 50;  // Default long-term moving average window size
+	std::size_t m_shortMAWindow =
+	    1;  // Default short-term moving average window size
+	std::size_t m_longMAWindow =
+	    50;  // Default long-term moving average window size
 
 	STATE m_state;
 	std::vector<MarketTick> m_ticks;
 };
 
-#endif // !SMA_H
-
+#endif  // !SMA_H

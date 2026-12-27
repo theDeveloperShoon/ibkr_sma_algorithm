@@ -12,4 +12,4 @@ struct MarketTick {
 	double close;
 };
 
-#endif // !MARKETTICK_HPP
+#endif  // !MARKETTICK_HPP
