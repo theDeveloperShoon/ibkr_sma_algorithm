@@ -33,7 +33,7 @@ jobs:
         shell: bash
         working-directory: ${{ github.workspace }}/_build
         run: >
-          cmake --preset linux-coverage
+          cmake $GITHUB_WORKSPACE --preset linux-coverage
 
       - name: Run clang-tidy
         run: run-clang-tidy -config-file=$GITHUB_WORKSPACE/.clang-tidy
