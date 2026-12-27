@@ -1,88 +1,143 @@
+[![CI](https://github.com/theDeveloperShoon/ibkr_sma_algorithm/actions/workflows/ci.yml/badge.svg)](https://github.com/theDeveloperShoon/ibkr_sma_algorithm/actions/workflows/ci.yml)
+
 # IBKR_SMA_STRATEGY
+Author: [Sean Cotter](https://github.com/theDeveloperShoon)
 
-## Project Summary
 
-Simple Moving Average (SMA) backtester integration implementned in modern C++ (C++23). The repo contains:
-- deterministic backtester (SMA strategy)
-- CSV input loader and deterministic trade logging
+IBKR_SMA_STRATEGY is a cross-platform simple moving average (SMA) backtester integration 
+implemented in modern C++ (C++23). The repository contains a deterministic backtester for the 
+SMA strategy, a CSV input loader, and deterministic trade logging.
 
 ## Features
-- Backtesting engine with configurable parameters for SMA strategy
-- CSV dataset loader and example dataset(s) for backtesting
-- Deterministic portfolio simulation with order execution and PnL calculation (sample output `console_output.txt`)
-- Unit tests, integration tests, and performance benchmarks for the backtester and order-simulation engine
-- Optional: TWS API integration using protobuf-generated bindings for live trading experiments
 
-## Compiling and Execution
+* **Backtester (C++23)** with configurable parameters for the SMA strategy
+* **CSV dataset loader** with (example dataset(s) under `apps/`) and deterministic portfolio simulation with order 
+execution and PnL calculation (sample output `console_output.txt`)
+* **Cross-Platform Builds & CI**, unified `CMakePresets.json` workflow using Ninja and `vcpkg` git submodule (`vcpkg.json` manifest
+with `x-gha` binary caching)
+* **Automated Tests**, using GoogleTest suites ran via CTest presets, outputting JUnit XML for CI and coverage reports
+* **Code Coverage**, enabled by using `ENABLE_COVERAGE` CMake option, which instruments the code for coverage analysis via `lcov` (Linux only)
+* **Package Management**, using `vcpkg` in manifest mode for dependency management.
 
-### Prequisites
-- Visual Studio (MSVC) with C++23 workload (Windows) or GCC/Clang on Linux/macOS
-- Build: CMake (>= 3.25) and Ninja build system
-- Dependency Management: vcpkg package manager (manifest mode)
+## Getting Started
 
+### Prerequisites
 
-Required vcpkg packages (from `vcpkg.json`):
-- Protobuf (5.29.5) compiler (protoc) for generating C++ classes from .proto files
-- Intelrdfpmathlib 
-- cpr
-- glaze
-- magic-enum
+* **CMake 3.25+**
+* **Ninja build system**
+* **Compiler:** MSVC x64 (Windows) or GCC/Clang (Linux/macOS)
+* **`lcov`** for coverage instrumentation (Linux only)
 
-Notes: 
-- `Threads` is used for standard threading support for concurrent execution
-- On Windows the project may link the `ws2_32` library when TWS API code is enabled.
+### Installing
 
-## Quickstart - Build (Windows PowerShell, MSVC + Ninja)
+#### #1. Clone the repository with the `vcpkg` submodule:
 
-1. From project root, configure with vcpkg toolchain (adjust path):
-```powershell
-cmake -S . -B build -G "Ninja" `
-  -DCMAKE_BUILD_TYPE=Release `
-  -DCMAKE_TOOLCHAIN_FILE="C:/path/to/vcpkg/scripts/buildsystems/vcpkg.cmake"
-```
-
-2. Build:
-```powershell
-cmake --build build --config Release
-```
-
-3. Run demo/backtest (adjust binary path/name):
-```powershell
-.\build\apps\your_backtester_exe.exe --input apps/VOO_1d_data.csv --output build/results/console_output.txt
-```
-
-4. Optional: disable TWS/protobuf generation if you only need the backtester core:
-```powershell
-cmake -S . -B build -G "Ninja" ` 
-  -DBUILD_TWS_API=OFF `
-  -DCMAKE_TOOLCHAIN_FILE="C:/path/to/vcpkg/scripts/buildsystems/vcpkg.cmake"
-cmake --build build --config Release
-```
-
-## Testing
-
-- GoogleTest + GoogleMock are used for unit and integration testing.
-- Unit tests: SMA computations, signal generation, order sizing, portfolio/accounting math, CSV parsing
-- Integration tests: short deterministic backtest on small CSV asserting final capital and trade count
-
-### Using vcpkg for Dependency Management
-
-This project utilizes Microsoft's `vcpkg` package manager in **Manifest Mode** for C++ 
-libraries. 
-
-#### Automated Dependency Management with Visual Studio 2022
-
-- Building the code in Visual Studio 2022 and later versions is straightforward. The IDE 
-automatically detects the `vcpkg.json` file and installs the required dependencies.
-
-#### Manual Dependency Management with vcpkg
-
-If you prefer to manage dependencies manually, you can use `vcpkg` commands to install 
-the required libraries.
-
-#### Generate the build configuration files using CMake
 ```bash
-cmake -S . -B build \
-	-DCMAKE_TOOLCHAIN_FILE=C:/path/to/vcpkg/scripts/buildsystems/vcpkg.cmake
-cmake --build build --config x64-release
+git clone --recurse-submodules https://github.com/theDeveloperShoon/ibkr_sma_algorithm.git
+cd ibkr_sma_algorithm
 ```
+
+If you already cloned without `--recurse-submodules`, you can initialize the submodule with:
+```bash
+git submodule update --init --recursive
+```
+
+#### #2. Windows: Install `vcpkg` dependencies via the manifest file:
+
+Ensure you are in a **x64** MSVC environment (e.g., `x64 Native Tools Command Prompt for VS 2022` or after running `vcvars64.bat`), then run:
+```powershell
+# Boostrap vcpkg submodule
+.\vcpkg\bootstrap-vcpkg.bat
+
+# Configure, build, and test using CMake presets
+cmake --preset windows-release
+cmake --build --preset windows-release
+ctest --preset windows-release --output-on-failure --output-junit test_results.xml
+```
+
+#### #3. Linux: Install `vcpkg` dependencies via the manifest file:
+Ensure you are in a **x64** environment, then run:
+```bash
+# Bootstrap vcpkg submodule
+./vcpkg/bootstrap-vcpkg.sh -disableMetrics
+
+# Configure, build, and test using CMake presets
+cmake --preset linux-release
+cmake --build --preset linux-release
+ctest --preset linux-release --output-on-failure --output-junit test_results.xml
+```
+
+#### 4. Linux: Generate coverage report (optional)
+```bash
+sudo apt-get update && sudo apt-get install -y lcov
+
+cmake --preset linux-coverage
+cmake --build --preset linux-coverage
+
+# Capture baseliune (before running tests)
+mkdir -p out/build/linux-coverage/coverage
+lcov --capture --initial \
+	--directory out/build/linux-coverage \
+	--output-file out/build/linux-coverage/coverage/baseline.info \
+	--ignore-errors mismatch,inconsistent
+
+# Run Tests
+ctest --preset linux-coverage --output-on-failure --output-junit test_results.xml
+
+# capture post-test data, merge, filter, and generate HTML report
+lcov --capture \
+	--directory out/build/linux-coverage \
+	--output-file out/build/linux-coverage/coverage/post_test.info \
+	--ignore-errors mismatch,inconsistent
+
+lcov --add-tracefile out/build/linux-coverage/coverage/baseline.info \
+	--add-tracefile out/build/linux-coverage/coverage/post_test.info \
+	--output-file out/build/linux-coverage/coverage/merged.info \
+	--ignore-errors mismatch,inconsistent
+
+lcov --extract out/build/linux-coverage/coverage/merged.info \
+	"$PWD/src/*" \
+	--output-file out/build/linux-coverage/coverage/filtered.info \
+	--ignore-errors mismatch,inconsistent 
+
+genhtml out/build/linux-coverage/coverage/filtered.info \
+	--output-directory out/build/linux-coverage/coverage/html
+```
+
+## Artifacts & Output Directories
+
+| Artifact | Path | Notes |
+| --- | --- | --- |
+| Backtest Output | `console_output.txt` | Sample terminal output produced when running the executable |
+| Test Results (JUnit XML) | `test_results.xml` | Generated with an absolute `ctest --output-junit` path |
+| Benchmarks | `out/build/<preset>/benchmarks/` | JSON/CSV output from Google Benchmark |
+| Coverage Report | `out/build/linux-coverage/coverage/` | Contains merged coverage data and the HTML report under `html/` |
+
+## Project Structure
+
+```text
+ibkr_sma_algorithm/
+├── .github/workflows/   # Windows and Ubuntu CI
+├── apps/                # IBKR_SMA_ALGORITHM executable
+├── src/                 # SMA, backtesting, core types, and IBKR integration
+│   ├── core/
+│   ├── backtesting/
+│   ├── sma/
+│   └── ibkr/
+├── tests/
+│   ├── unit/
+│   └── integration/
+├── vcpkg/               # Pinned vcpkg submodule
+├── CMakeLists.txt
+├── CMakePresets.json    # Cross-platform Ninja + vcpkg presets
+└── vcpkg.json           # Manifest dependencies
+```
+
+---
+
+## References
+
+- Brock, W., Lakonishok, J., & LeBaron, B. (1992). "Simple Technical Trading Rules and the Stochastic Properties of
+Stock Returns". The Journal of Finance, 47(5), 1731-1764.
+
+## License
