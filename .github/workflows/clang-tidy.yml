@@ -1,0 +1,39 @@
+name: Clang Tidy
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+env:
+  CMAKE_GENERATOR: Ninja
+
+permissions:
+  contents: read
+
+jobs:
+  job:
+    name: run-clang-tidy
+    runs-on: ubuntu-latest
+    stategy:
+      fail-fast: false
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          submodules: true
+          persist-credentials: false
+      - name: Install clang-tidy
+        run: sudo apt-get update && sudo apt-get install -y clang-tidy
+
+      - name: Create build environment
+        run: cmake -E make_directory ${{ github.workspace }}/_build
+
+      - name: Configure cmake project
+        shell: bash
+        working-directory: ${{ github.workspace }}/_build
+        run: >
+          cmake --preset linux-coverage
+
+      - name: Run clang-tidy
+        run: run-clang-tidy -config-file=$GITHUB_WORKSPACE/.clang-tidy

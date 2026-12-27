@@ -1,0 +1,30 @@
+name: clang-format-check
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+    
+env:
+  CMAKE_GENERATOR: Ninja
+
+permissions:
+  contents: read
+  
+jobs:
+  job:
+    name: Check-Clang-Format
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          submodules: true
+          persist-credentials: false
+      - name: Run clang-format
+        uses: DoozyX/clang-format-lint-action@v0.20
+        with:
+          source: './src ./app ./tests'
+          extensions: 'cpp,hpp,cc,cxx,h'
+          clang-format-version: 20
