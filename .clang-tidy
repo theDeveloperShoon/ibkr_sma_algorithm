@@ -11,7 +11,7 @@ Checks: >
   readability-*,
   -modernize-use-trailing-return-type,
   -readability-identifier-length
-WarningAsError: ''
+WarningsAsErrors: ''
 HeaderFilterRegex: '^(./src|./app|./tests)'
 FormatStyle: file
 CheckOptions:
@@ -33,4 +33,3 @@ CheckOptions:
   modernize-loop-convert.NamingStyle: CamelCase
   llvm-else-after-return.WarnOnUnfixable: 'false'
   google-readability-function-size.StatementThreshold: '800'
-...

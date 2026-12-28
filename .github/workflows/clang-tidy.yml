@@ -24,7 +24,7 @@ jobs:
           submodules: true
           persist-credentials: false
       - name: Install clang-tidy
-        run: sudo apt-get update && sudo apt-get install -y clang-tidy
+        run: sudo apt-get update && sudo apt-get install -y clang clang-tidy
 
       - name: Create build environment
         run: cmake -E make_directory ${{ github.workspace }}/_build
@@ -33,7 +33,7 @@ jobs:
         shell: bash
         working-directory: ${{ github.workspace }}/_build
         run: >
-          cmake --preset linux-coverage
+          cmake $GITHUB_WORKSPACE --preset linux-coverage -DCMAKE_CXX_COMPILER=clang++
 
       - name: Run clang-tidy
-        run: run-clang-tidy -config-file=${{ github.workspace }}/.clang-tidy
+        run: run-clang-tidy -p "${{ github.workspace }}/out/build/linux-coverage" -config-file="${{ github.workspace }}/.clang-tidy"
