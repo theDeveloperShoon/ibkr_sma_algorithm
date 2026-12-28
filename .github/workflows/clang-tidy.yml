@@ -36,4 +36,4 @@ jobs:
           cmake --preset linux-coverage
 
       - name: Run clang-tidy
-        run: run-clang-tidy -config-file=$GITHUB_WORKSPACE/.clang-tidy
+        run: run-clang-tidy -config-file=${{ github.workspace }}/.clang-tidy
