@@ -25,6 +25,6 @@ jobs:
       - name: Run clang-format
         uses: DoozyX/clang-format-lint-action@v0.20
         with:
-          source: './src ./app ./tests'
+          source: './src ./apps ./tests'
           extensions: 'cpp,hpp,cc,cxx,h'
-          clang-format-version: 20
+          clangFormatVersion: 18
