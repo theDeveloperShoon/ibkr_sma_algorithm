@@ -17,12 +17,26 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
+    env:
+      VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/vcpkg/bincache
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
         with:
           submodules: true
           persist-credentials: false
+
+      - name: "Create directory ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}"
+        run: mkdir -p $VCPKG_DEFAULT_BINARY_CACHE
+        shell: bash
+
+      - name: Restore vcpkg
+        uses: actions/cache@v6
+        with:
+          path: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
+          key: vcpkg-bincache-${{runner.os}}-${{ runner.arch}}-${{ hashFiles('vcpkg.json', 'CMakePresets.json', '.git/modules/vcpkg/HEAD') }}}
+          restore-keys: vcpkg-bincache-${{runner.os}}-${{ runner.arch}}-
+
       - name: Install clang-tidy
         run: sudo apt-get update && sudo apt-get install -y clang clang-tidy
 
