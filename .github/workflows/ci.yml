@@ -107,3 +107,10 @@ jobs:
 
           genhtml $COV_DIR/coverage_filtered.info --output-directory $COV_DIR/html
           lcov --list $COV_DIR/coverage_filtered.info
+
+      - name: Upload coverage report (Linux only)
+        if: matrix.os == 'ubuntu-latest'
+        uses: coverallsapp/github-action@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          file: out/build/${{ env.PRESET }}/coverage/coverage_filtered.info
