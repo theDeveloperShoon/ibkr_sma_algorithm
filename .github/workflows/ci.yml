@@ -18,8 +18,6 @@ jobs:
       CMAKE_BUILD_TYPE: Release
       BUILD_TWS_API: OFF
       PRESET: ${{ matrix.os == 'windows-latest' && 'windows-release' || 'linux-coverage' }}
-      # Indicates the path to the vcpkg as a Git submodule of the project repository.
-      _VCPKG_: ${{ github.workspace }}/vcpkg
       # Tells vcpkg where binary packages are stored.
       VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/vcpkg/bincache
 
