@@ -1,4 +1,5 @@
 [![CI](https://github.com/theDeveloperShoon/ibkr_sma_algorithm/actions/workflows/ci.yml/badge.svg)](https://github.com/theDeveloperShoon/ibkr_sma_algorithm/actions/workflows/ci.yml)
+[![Coverage Status](https://coveralls.io/repos/github/theDeveloperShoon/ibkr_sma_algorithm/badge.svg)](https://coveralls.io/github/theDeveloperShoon/ibkr_sma_algorithm)
 
 # IBKR_SMA_STRATEGY
 Author: [Sean Cotter](https://github.com/theDeveloperShoon)
