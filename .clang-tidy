@@ -12,7 +12,7 @@ Checks: >
   -modernize-use-trailing-return-type,
   -readability-identifier-length
 WarningsAsErrors: ''
-HeaderFilterRegex: '^(./src|./app|./tests)'
+HeaderFilterRegex: '^(./src|./apps|./tests)'
 FormatStyle: file
 CheckOptions:
   llvm-else-after-return.WarnOnConditionVariables: 'false'
